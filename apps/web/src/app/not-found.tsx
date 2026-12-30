@@ -3,7 +3,7 @@ import LogoIcon from '@/components/layout/LogoIcon'
 
 export default function NotFound() {
   return (
-    <div className="min-h-[70vh] flex items-center justify-center px-8">
+    <div className="min-h-[70vh] flex items-center justify-center px-4 sm:px-8">
       <div className="text-center max-w-md">
         <div className="flex justify-center mb-6">
           <span className="w-16 h-16 bg-[#2563EB] rounded-2xl flex items-center justify-center">
@@ -19,7 +19,7 @@ export default function NotFound() {
         <p className="text-[#5B6B82] text-sm leading-relaxed mb-8">
           La page que vous cherchez n&apos;existe pas ou a été déplacée.
         </p>
-        <div className="flex items-center justify-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/"
             className="inline-flex items-center bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-[15px] px-6 py-3 rounded-full transition-colors no-underline"

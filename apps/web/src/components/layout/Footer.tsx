@@ -4,7 +4,7 @@ import LogoIcon from './LogoIcon'
 export default function Footer() {
   return (
     <footer className="w-full bg-[#0E2A6B] text-white mt-auto">
-      <div className="max-w-7xl mx-auto px-8 py-12 grid grid-cols-3 gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-10 sm:py-12 grid grid-cols-1 sm:grid-cols-3 gap-8">
         <div>
           <div className="flex items-center gap-2 mb-4">
             <span className="w-9 h-9 rounded-xl overflow-hidden flex items-center justify-center shrink-0">
@@ -38,8 +38,8 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-8 pb-6 border-t border-[#2563EB]/30 pt-6">
-        <p className="text-[#5B6B82] text-sm text-center">© 2026 M-Motors. Tous droits réservés.</p>
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pb-6 border-t border-[#2563EB]/30 pt-6">
+        <p className="text-[#E4E9F2]/80 text-sm text-center">© 2026 M-Motors. Tous droits réservés.</p>
       </div>
     </footer>
   )

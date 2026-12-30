@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import toast from 'react-hot-toast'
+import { apiFetch } from '@/lib/api'
 import ConfirmModal from '@/components/ui/ConfirmModal'
 
 type Document = {
@@ -59,7 +60,7 @@ export default function DossierPage() {
       return
     }
 
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/applications/${applicationId}`, {
+    apiFetch(`/applications/${applicationId}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(res => {
@@ -86,8 +87,8 @@ export default function DossierPage() {
       formData.append('file', file)
       formData.append('type', docType)
 
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/applications/${applicationId}/documents`,
+      const res = await apiFetch(
+        `/applications/${applicationId}/documents`,
         {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}` },
@@ -130,7 +131,7 @@ export default function DossierPage() {
 
   if (loading) {
     return (
-      <div className="max-w-2xl mx-auto px-8 py-16 text-center text-[#5B6B82]">
+      <div className="max-w-2xl mx-auto px-4 sm:px-8 py-16 text-center text-[#5B6B82]">
         Chargement du dossier...
       </div>
     )
@@ -142,7 +143,7 @@ export default function DossierPage() {
   const isFinal = ['approved', 'rejected'].includes(application.status)
 
   return (
-    <div className="max-w-2xl mx-auto px-8 py-12">
+    <div className="max-w-2xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
 
       {/* Modal confirmation remplacement */}
       {pendingReplace && (
@@ -161,7 +162,7 @@ export default function DossierPage() {
       {/* Header */}
       <div className="mb-8">
         <p className="text-[#5B6B82] text-sm mb-1">Mon dossier</p>
-        <h1 className="[font-family:var(--font-sora)] text-3xl font-bold text-[#0E2A6B]">
+        <h1 className="[font-family:var(--font-sora)] text-2xl sm:text-3xl font-bold text-[#0E2A6B]">
           {application.vehicle.brand} {application.vehicle.model} {application.vehicle.year}
         </h1>
         <p className="text-[#5B6B82] text-sm mt-1">
@@ -200,12 +201,12 @@ export default function DossierPage() {
           return (
             <div
               key={type}
-              className={`bg-white rounded-2xl border p-5 flex items-center justify-between gap-4 ${
+              className={`bg-white rounded-2xl border p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 ${
                 submitted ? 'border-[#16A34A]/30' : 'border-[#E4E9F2]'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                <div className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
                   submitted
                     ? 'bg-[#16A34A]/10 text-[#16A34A]'
                     : 'bg-[#F5F8FD] text-[#5B6B82]'
@@ -255,7 +256,7 @@ export default function DossierPage() {
       </div>
 
       {/* Footer */}
-      <div className="mt-8 flex items-center justify-between">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
         <button
           onClick={() => router.push('/dashboard')}
           className="text-sm font-semibold text-[#5B6B82] hover:text-[#0B1524] transition-colors"

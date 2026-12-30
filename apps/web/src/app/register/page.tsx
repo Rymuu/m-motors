@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { apiFetch } from '@/lib/api'
+import { BASE_PATH } from '@/lib/config'
 import LogoIcon from '@/components/layout/LogoIcon'
 
 export default function RegisterPage() {
@@ -36,7 +38,7 @@ export default function RegisterPage() {
     setLoading(true)
 
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/register`, {
+      const res = await apiFetch('/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -55,7 +57,7 @@ export default function RegisterPage() {
       }
 
       // Rediriger vers login après inscription réussie
-      window.location.href = '/login?registered=true'
+      window.location.assign(`${BASE_PATH}/login?registered=true`)
     } catch {
       setError('Une erreur est survenue. Réessayez.')
     } finally {
@@ -80,7 +82,7 @@ export default function RegisterPage() {
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E4E9F2] p-8">
+        <div className="bg-white rounded-2xl shadow-sm border border-[#E4E9F2] p-6 sm:p-8">
           <h1 className="[font-family:var(--font-sora)] text-2xl font-bold text-[#0E2A6B] mb-1">
             Créer un compte
           </h1>

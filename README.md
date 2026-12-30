@@ -2,6 +2,8 @@
 
 Plateforme digitale d'achat et de location longue durée (LLD-OA) de véhicules d'occasion.
 
+**Démo en ligne : https://rymuu.github.io/m-motors/** — le front seul, avec des données inventées. L'API est jouée dans le navigateur (`apps/web/src/demo`) : rien n'est envoyé.
+
 Projet réalisé dans le cadre du **Bloc 3 — Développer une solution digitale** du Mastère Développement Web (RNCP Niveau 7) — Studi / Paris Ynov Campus.
 
 ---

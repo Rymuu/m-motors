@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { COOKIE_PATH } from '@/lib/config'
 
 type User = {
   firstName: string
@@ -27,8 +28,8 @@ export default function NavbarActions() {
   const [user, setUser] = useState<User | null>(() => readUserCookie())
 
   function handleLogout() {
-    document.cookie = 'token=; path=/; max-age=0'
-    document.cookie = 'user=; path=/; max-age=0'
+    document.cookie = `token=; path=${COOKIE_PATH}; max-age=0`
+    document.cookie = `user=; path=${COOKIE_PATH}; max-age=0`
     setUser(null)
     router.push('/')
     router.refresh()
@@ -42,9 +43,13 @@ export default function NavbarActions() {
   if (user) {
     return (
       <>
-        {user.role === 'admin' && (
+        {user.role === 'admin' ? (
           <Link href="/admin" className={navLinkClass(pathname.startsWith('/admin'))}>
             Back-office
+          </Link>
+        ) : (
+          <Link href="/dashboard" className={navLinkClass(pathname.startsWith('/dashboard'))}>
+            Mes dossiers
           </Link>
         )}
         <button

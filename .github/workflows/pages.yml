@@ -1,0 +1,45 @@
+name: GitHub Pages
+
+# Publie la version de démonstration : le front seul, l'API est jouée dans le
+# navigateur (voir apps/web/src/demo). Indépendant du déploiement sur le VPS,
+# qui part de main.
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Hors du dépôt : son package.json refuse npm
+      - run: npm install --global pnpm@11.5.1
+        working-directory: ${{ runner.temp }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @m-motors/web build
+        env:
+          NEXT_PUBLIC_DEMO: "1"
+          NEXT_PUBLIC_BASE_PATH: /m-motors
+          NEXT_TELEMETRY_DISABLED: "1"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/web/out
+      - id: deployment
+        uses: actions/deploy-pages@v5

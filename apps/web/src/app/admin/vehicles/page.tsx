@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
+import { apiFetch } from '@/lib/api'
 import ConfirmModal from '@/components/ui/ConfirmModal'
 
 type Vehicle = {
@@ -99,7 +100,7 @@ export default function AdminVehiclesPage() {
       return
     }
 
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/vehicles`, {
+    apiFetch('/admin/vehicles', {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(res => {
@@ -123,8 +124,8 @@ export default function AdminVehiclesPage() {
     const toastId = toast.loading('Mise à jour en cours...')
 
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/admin/vehicles/${vehicleId}/${action}`,
+      const res = await apiFetch(
+        `/admin/vehicles/${vehicleId}/${action}`,
         {
           method: 'PATCH',
           headers: {
@@ -154,16 +155,59 @@ export default function AdminVehiclesPage() {
     }
   }
 
+  // Les mêmes commandes servent au tableau et aux cartes du téléphone
+  const actions = (vehicle: Vehicle) => (
+    <div className="flex flex-wrap items-center gap-2">
+      {/* Basculer achat ↔ location */}
+      <button
+        onClick={() => setConfirm({
+          vehicleId: vehicle.id,
+          action: 'listing-type',
+          value: vehicle.listingType === 'purchase' ? 'rental' : 'purchase',
+          confirmLabel: 'Confirmer',
+          confirmVariant: 'info',
+          message: `Basculer "${vehicle.brand} ${vehicle.model}" en ${vehicle.listingType === 'purchase' ? 'location LLD-OA' : 'vente'} ?`,
+        })}
+        disabled={updating === vehicle.id}
+        className="text-xs font-semibold px-3 py-1.5 rounded-full border border-[#E4E9F2] text-[#5B6B82] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors disabled:opacity-40"
+      >
+        {vehicle.listingType === 'purchase' ? '→ Location' : '→ Vente'}
+      </button>
+
+      {/* Changer statut */}
+      <select
+        value={vehicle.status}
+        disabled={updating === vehicle.id}
+        onChange={e => setConfirm({
+          vehicleId: vehicle.id,
+          action: 'status',
+          value: e.target.value,
+          confirmLabel: 'Confirmer',
+          confirmVariant: 'info',
+          message: `Changer le statut de "${vehicle.brand} ${vehicle.model}" en "${STATUS_LABELS[e.target.value]}" ?`,
+        })}
+        className="text-xs font-semibold px-3 py-1.5 rounded-full border border-[#E4E9F2] text-[#5B6B82] outline-none focus:border-[#2563EB] transition-colors bg-white disabled:opacity-40 cursor-pointer"
+      >
+        {!(vehicle.status in ADMIN_STATUS_OPTIONS) && (
+            <option value={vehicle.status} disabled>{STATUS_LABELS[vehicle.status]}</option>
+          )}
+          {Object.entries(ADMIN_STATUS_OPTIONS).map(([value, label]) => (
+          <option key={value} value={value}>{label}</option>
+        ))}
+      </select>
+    </div>
+  )
+
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto px-8 py-16 text-center text-[#5B6B82]">
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 py-16 text-center text-[#5B6B82]">
         Chargement des véhicules...
       </div>
     )
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-8 py-12">
+    <div className="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
       {confirm && (
         <ConfirmModal
           message={confirm.message}
@@ -174,10 +218,10 @@ export default function AdminVehiclesPage() {
         />
       )}
 
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <p className="text-[#5B6B82] text-sm mb-1">Back-office</p>
-          <h1 className="[font-family:var(--font-sora)] text-3xl font-bold text-[#0E2A6B]">
+          <h1 className="[font-family:var(--font-sora)] text-2xl sm:text-3xl font-bold text-[#0E2A6B]">
             Gestion des véhicules
           </h1>
         </div>
@@ -191,7 +235,33 @@ export default function AdminVehiclesPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#E4E9F2] overflow-hidden">
+      {/* Téléphone et tablette : une carte par véhicule */}
+      <ul className="lg:hidden flex flex-col gap-4">
+        {vehicles.map(vehicle => (
+          <li key={vehicle.id} className="bg-white rounded-2xl border border-[#E4E9F2] p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="[font-family:var(--font-sora)] font-bold text-[#0E2A6B]">
+                  {vehicle.brand} {vehicle.model}
+                </p>
+                <p className="text-[#5B6B82] text-xs mt-0.5">
+                  {vehicle.year} · {vehicle.mileage.toLocaleString('fr-FR')} km · {FUEL_LABELS[vehicle.fuelType] ?? vehicle.fuelType} · {vehicle.color}
+                </p>
+              </div>
+              <span className={`shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_COLORS[vehicle.status]}`}>
+                {STATUS_LABELS[vehicle.status]}
+              </span>
+            </div>
+            <p className="[font-family:var(--font-sora)] font-bold text-[#2563EB] text-sm mt-2 mb-3">
+              {vehicle.price.toLocaleString('fr-FR')} €
+              {vehicle.listingType === 'rental' && <span className="text-xs font-normal text-[#5B6B82]">/mois</span>}
+            </p>
+            {actions(vehicle)}
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden lg:block bg-white rounded-2xl border border-[#E4E9F2] overflow-hidden">
         <table className="w-full">
           <thead>
             <tr className="border-b border-[#E4E9F2]">
@@ -241,42 +311,7 @@ export default function AdminVehiclesPage() {
                 </td>
 
                 <td className="px-6 py-4">
-                  <div className="flex items-center gap-2">
-                    {/* Basculer achat ↔ location */}
-                    <button
-                      onClick={() => setConfirm({
-                        vehicleId: vehicle.id,
-                        action: 'listing-type',
-                        value: vehicle.listingType === 'purchase' ? 'rental' : 'purchase',
-                        confirmLabel: 'Confirmer',
-                        confirmVariant: 'info',
-                        message: `Basculer "${vehicle.brand} ${vehicle.model}" en ${vehicle.listingType === 'purchase' ? 'location LLD-OA' : 'vente'} ?`,
-                      })}
-                      disabled={updating === vehicle.id}
-                      className="text-xs font-semibold px-3 py-1.5 rounded-full border border-[#E4E9F2] text-[#5B6B82] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors disabled:opacity-40"
-                    >
-                      {vehicle.listingType === 'purchase' ? '→ Location' : '→ Vente'}
-                    </button>
-
-                    {/* Changer statut */}
-                    <select
-                      value={vehicle.status}
-                      disabled={updating === vehicle.id}
-                      onChange={e => setConfirm({
-                        vehicleId: vehicle.id,
-                        action: 'status',
-                        value: e.target.value,
-                        confirmLabel: 'Confirmer',
-                        confirmVariant: 'info',
-                        message: `Changer le statut de "${vehicle.brand} ${vehicle.model}" en "${STATUS_LABELS[e.target.value]}" ?`,
-                      })}
-                      className="text-xs font-semibold px-3 py-1.5 rounded-full border border-[#E4E9F2] text-[#5B6B82] outline-none focus:border-[#2563EB] transition-colors bg-white disabled:opacity-40 cursor-pointer"
-                    >
-                      {Object.entries(ADMIN_STATUS_OPTIONS).map(([value, label]) => (
-                        <option key={value} value={value}>{label}</option>
-                      ))}
-                    </select>
-                  </div>
+                  {actions(vehicle)}
                 </td>
               </tr>
             ))}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { apiFetch } from '@/lib/api'
 import Link from 'next/link'
 
 type Document = {
@@ -86,7 +87,7 @@ export default function DashboardPage() {
       return
     }
 
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/applications/me`, {
+    apiFetch('/applications/me', {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(res => {
@@ -103,17 +104,17 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto px-8 py-16 text-center text-[#5B6B82]">
+      <div className="max-w-4xl mx-auto px-4 sm:px-8 py-16 text-center text-[#5B6B82]">
         Chargement de vos dossiers...
       </div>
     )
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-8 py-12">
+    <div className="max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
       <div className="mb-8">
         <p className="text-[#5B6B82] text-sm mb-1">Bonjour,</p>
-        <h1 className="[font-family:var(--font-sora)] text-3xl font-bold text-[#0E2A6B]">
+        <h1 className="[font-family:var(--font-sora)] text-2xl sm:text-3xl font-bold text-[#0E2A6B]">
           {user?.firstName}
         </h1>
       </div>
@@ -125,7 +126,7 @@ export default function DashboardPage() {
       )}
 
       {applications.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E4E9F2] p-12 text-center">
+        <div className="bg-white rounded-2xl border border-[#E4E9F2] p-6 sm:p-12 text-center">
           <p className="text-[#5B6B82] mb-4">Vous n&apos;avez pas encore de dossier en cours.</p>
           <Link
             href="/vehicles"
@@ -137,8 +138,8 @@ export default function DashboardPage() {
       ) : (
         <div className="flex flex-col gap-6">
           {applications.map(app => (
-            <div key={app.id} className="bg-white rounded-2xl border border-[#E4E9F2] p-6">
-              <div className="flex items-start justify-between mb-4">
+            <div key={app.id} className="bg-white rounded-2xl border border-[#E4E9F2] p-4 sm:p-6">
+              <div className="flex items-start justify-between gap-3 mb-4">
                 <div>
                   <h2 className="[font-family:var(--font-sora)] text-lg font-bold text-[#0E2A6B]">
                     {app.vehicle.brand} {app.vehicle.model} {app.vehicle.year}
@@ -150,7 +151,7 @@ export default function DashboardPage() {
                       : `${app.vehicle.price.toLocaleString('fr-FR')} €/mois`}
                   </p>
                 </div>
-                <span className={`text-xs font-semibold px-3 py-1 rounded-full ${STATUS_COLORS[app.status]}`}>
+                <span className={`shrink-0 text-xs font-semibold px-3 py-1 rounded-full ${STATUS_COLORS[app.status]}`}>
                   {STATUS_LABELS[app.status]}
                 </span>
               </div>
@@ -180,7 +181,7 @@ export default function DashboardPage() {
               </div>
 
               {/* Footer carte */}
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#E4E9F2]">
+              <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-4 border-t border-[#E4E9F2]">
                 <p className="text-[#5B6B82] text-xs">
                   Dossier déposé le{' '}
                   {new Date(app.createdAt).toLocaleDateString('fr-FR', {

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { apiFetch } from '@/lib/api'
 import toast from 'react-hot-toast'
 
 type Props = {
@@ -33,8 +34,8 @@ export default function ApplyButton({ vehicleId, listingType }: Props) {
 
     try {
       // Vérifier si un dossier existe déjà pour ce véhicule
-      const existingRes = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/applications/me`,
+      const existingRes = await apiFetch(
+        '/applications/me',
         { headers: { Authorization: `Bearer ${token}` } }
       )
 
@@ -55,8 +56,8 @@ export default function ApplyButton({ vehicleId, listingType }: Props) {
       }
 
       // Créer le dossier
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/applications`,
+      const res = await apiFetch(
+        '/applications',
         {
           method: 'POST',
           headers: {
@@ -67,6 +68,12 @@ export default function ApplyButton({ vehicleId, listingType }: Props) {
         }
       )
 
+      // Refus expliqué (un compte administrateur, par exemple)
+      if (res.status === 403) {
+        const { message } = await res.json()
+        toast.error(message, { id: toastId })
+        return
+      }
       if (!res.ok) throw new Error()
 
       const data = await res.json()

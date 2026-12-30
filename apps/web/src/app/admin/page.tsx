@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
+import { apiFetch } from '@/lib/api'
 import ConfirmModal from '@/components/ui/ConfirmModal'
 
 type Document = {
@@ -109,7 +110,7 @@ export default function AdminPage() {
       return
     }
 
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/applications`, {
+    apiFetch('/admin/applications', {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(res => {
@@ -137,8 +138,8 @@ export default function AdminPage() {
     const toastId = toast.loading('Mise à jour en cours...')
 
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/admin/applications/${applicationId}/status`,
+      const res = await apiFetch(
+        `/admin/applications/${applicationId}/status`,
         {
           method: 'PATCH',
           headers: {
@@ -163,7 +164,7 @@ export default function AdminPage() {
       if (action === 'approved') {
         toast.success('Dossier validé.', { id: toastId })
       } else if (action === 'rejected') {
-        toast('Dossier refusé.', { id: toastId, icon: '🚫' })
+        toast.success('Dossier refusé.', { id: toastId })
       } else {
         toast.success("Dossier passé en cours d'étude.", { id: toastId })
       }
@@ -176,14 +177,14 @@ export default function AdminPage() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto px-8 py-16 text-center text-[#5B6B82]">
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 py-16 text-center text-[#5B6B82]">
         Chargement des dossiers...
       </div>
     )
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-8 py-12">
+    <div className="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
       {confirm && (
         <ConfirmModal
           message={confirm.message}
@@ -194,41 +195,41 @@ export default function AdminPage() {
         />
       )}
 
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <p className="text-[#5B6B82] text-sm mb-1">Back-office</p>
-          <h1 className="[font-family:var(--font-sora)] text-3xl font-bold text-[#0E2A6B]">
+          <h1 className="[font-family:var(--font-sora)] text-2xl sm:text-3xl font-bold text-[#0E2A6B]">
             Dossiers clients
           </h1>
         </div>
         <Link
           href="/admin/vehicles"
-          className="inline-flex items-center bg-[#0E2A6B] hover:bg-[#0a1f50] text-white font-bold text-[15px] px-6 py-2.5 rounded-full transition-colors no-underline"
+          className="self-start sm:self-auto inline-flex items-center bg-[#0E2A6B] hover:bg-[#0a1f50] text-white font-bold text-[15px] px-6 py-2.5 rounded-full transition-colors no-underline"
         >
           Gérer les véhicules
         </Link>
       </div>
 
       {applications.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E4E9F2] p-12 text-center">
+        <div className="bg-white rounded-2xl border border-[#E4E9F2] p-6 sm:p-12 text-center">
           <p className="text-[#5B6B82]">Aucun dossier pour le moment.</p>
         </div>
       ) : (
         <div className="flex flex-col gap-6">
           {applications.map(app => (
-            <div key={app.id} className="bg-white rounded-2xl border border-[#E4E9F2] p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div>
+            <div key={app.id} className="bg-white rounded-2xl border border-[#E4E9F2] p-4 sm:p-6">
+              <div className="flex items-start justify-between gap-3 mb-4">
+                <div className="min-w-0">
                   <h2 className="[font-family:var(--font-sora)] text-lg font-bold text-[#0E2A6B]">
                     {app.user.firstName} {app.user.lastName}
                   </h2>
-                  <p className="text-[#5B6B82] text-sm">{app.user.email}</p>
+                  <p className="text-[#5B6B82] text-sm break-words">{app.user.email}</p>
                   <p className="text-[#0B1524] text-sm mt-1 font-medium">
                     {app.vehicle.brand} {app.vehicle.model} {app.vehicle.year} ·{' '}
                     {app.type === 'purchase' ? 'Achat' : 'Location'}
                   </p>
                 </div>
-                <span className={`text-xs font-semibold px-3 py-1 rounded-full ${STATUS_COLORS[app.status]}`}>
+                <span className={`shrink-0 text-xs font-semibold px-3 py-1 rounded-full ${STATUS_COLORS[app.status]}`}>
                   {STATUS_LABELS[app.status]}
                 </span>
               </div>
@@ -258,7 +259,7 @@ export default function AdminPage() {
             </div>
 
               {/* Actions */}
-              <div className="flex items-center gap-3 border-t border-[#E4E9F2] pt-4">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 border-t border-[#E4E9F2] pt-4">
                 {FINAL_STATUSES.includes(app.status) ? (
                   <p className="text-[#5B6B82] text-sm italic">
                     Dossier {STATUS_LABELS[app.status].toLowerCase()} — aucune modification possible.
@@ -306,7 +307,7 @@ export default function AdminPage() {
                     </button>
                   </>
                 )}
-                <span className="text-[#5B6B82] text-xs ml-auto">
+                <span className="text-[#5B6B82] text-xs w-full sm:w-auto sm:ml-auto">
                   Déposé le{' '}
                   {new Date(app.createdAt).toLocaleDateString('fr-FR', {
                     day: 'numeric',

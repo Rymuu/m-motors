@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 const BRANDS = ['Renault', 'Peugeot', 'Citroën', 'BMW', 'Mercedes', 'Audi', 'Volkswagen', 'Toyota', 'Ford', 'Opel']
@@ -21,6 +22,7 @@ const inputClass = "w-full border border-[#E4E9F2] rounded-lg px-3 py-2.5 text-s
 export default function VehicleFiltersForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const [open, setOpen] = useState(false)
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -36,10 +38,12 @@ export default function VehicleFiltersForm() {
       if (value) queryParams.set(field, value)
     })
 
+    setOpen(false)
     router.push(`/vehicles?${queryParams.toString()}`)
   }
 
   function handleReset() {
+    setOpen(false)
     const currentListingType = searchParams.get('listingType')
     router.push(currentListingType ? `/vehicles?listingType=${currentListingType}` : '/vehicles')
   }
@@ -48,10 +52,24 @@ export default function VehicleFiltersForm() {
     .some(f => searchParams.get(f))
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-[#E4E9F2] p-5 sticky top-24">
-      <h3 className="[font-family:var(--font-sora)] font-bold text-[#0E2A6B] mb-4">Filtres</h3>
+    <form
+      // Une nouvelle recherche repart des valeurs de l'adresse (« Réinitialiser » vide donc les champs)
+      key={searchParams.toString()}
+      onSubmit={handleSubmit}
+      className="bg-white rounded-2xl border border-[#E4E9F2] p-4 lg:p-5 lg:sticky lg:top-24"
+    >
+      <button
+        type="button"
+        onClick={() => setOpen(value => !value)}
+        aria-expanded={open}
+        className="lg:hidden w-full flex items-center justify-between font-bold text-[#0E2A6B] py-1"
+      >
+        {hasFilters ? 'Filtres (actifs)' : 'Filtres'}
+        <span className="text-sm font-semibold text-[#2563EB]">{open ? 'Masquer' : 'Afficher'}</span>
+      </button>
+      <h3 className="hidden lg:block [font-family:var(--font-sora)] font-bold text-[#0E2A6B] mb-4">Filtres</h3>
 
-      <div className="flex flex-col gap-3">
+      <div className={`${open ? 'grid' : 'hidden'} grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-col gap-3 mt-4 lg:mt-0`}>
         <div className="flex flex-col gap-1.5">
           <label className="text-[#0B1524] text-xs font-semibold">Marque</label>
           <select name="brand" defaultValue={searchParams.get('brand') || ''} className={inputClass}>
@@ -107,7 +125,7 @@ export default function VehicleFiltersForm() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 mt-5">
+      <div className={`${open ? 'flex' : 'hidden'} lg:flex flex-col gap-2 mt-5`}>
         <button
           type="submit"
           className="w-full inline-flex items-center justify-center bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm px-6 py-2.5 rounded-full transition-colors"

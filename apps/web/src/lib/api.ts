@@ -1,8 +1,18 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
+import { API_URL, isDemo } from '@/lib/config'
+
+/** Tous les appels à l'API passent par ici. */
+export async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
+  if (isDemo) {
+    // Démo sur GitHub Pages : pas de serveur, l'API est jouée dans le navigateur
+    const { demoFetch } = await import('@/demo/api')
+    return demoFetch(path, init)
+  }
+  return fetch(`${API_URL}${path}`, init)
+}
 
 export async function fetchVehicles(searchParams?: Record<string, string>) {
   const params = new URLSearchParams(searchParams)
-  const res = await fetch(`${API_URL}/vehicles?${params.toString()}`, {
+  const res = await apiFetch(`/vehicles?${params.toString()}`, {
     cache: 'no-store',
   })
 
@@ -14,7 +24,7 @@ export async function fetchVehicles(searchParams?: Record<string, string>) {
 }
 
 export async function fetchVehicleById(id: string) {
-  const res = await fetch(`${API_URL}/vehicles/${id}`, {
+  const res = await apiFetch(`/vehicles/${id}`, {
     cache: 'no-store',
   })
 
