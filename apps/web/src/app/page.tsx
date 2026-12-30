@@ -66,11 +66,11 @@ export default async function HomePage() {
         </div>
 
         {/* Image hero */}
-        <div className="hidden lg:flex flex-1 items-center justify-center bg-[#EEF3FF] rounded-3xl p-12 max-w-lg">
+        <div className="hidden lg:block flex-1 max-w-lg h-96 rounded-3xl overflow-hidden bg-[#EEF3FF]">
           <img
-            src="https://png.pngtree.com/png-vector/20240905/ourmid/pngtree-black-electric-car-illustration-clipart-png-image_13757062.png"
-            alt="Véhicule M-Motors"
-            className="w-full max-w-sm object-contain drop-shadow-xl"
+            src="https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=1000&q=80"
+            alt="Berline blanche garée au bord d'une route de campagne"
+            className="w-full h-full object-cover"
           />
         </div>
       </section>
