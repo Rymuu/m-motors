@@ -137,10 +137,9 @@ pnpm dev
 
 ## Déploiement
 
-L'application est déployée sur un VPS OVH via Docker et Traefik.
-
-- **API** : https://api.m-motors.rymuwu.com
-- **Front** : https://m-motors.rymuwu.com
+L'application complète se déploie sur un serveur avec Docker et Traefik (`docker-compose.prod.yml`).
+Le fichier `.env` du serveur contient `DATABASE_URL`, `JWT_SECRET`, `POSTGRES_PASSWORD` et `DOMAIN`
+(le nom de domaine : le front répond sur `DOMAIN`, l'API sur `api.DOMAIN`).
 
 ---
 
